@@ -1,0 +1,66 @@
+{
+  "last_event_sequence": 9,
+  "process_api_version": "1",
+  "process_contract": {
+    "baseline_hash": "sha256:f3f3d8ee27ad5486c20e474de8d5fb74127ffc15d5d28c9a08657989bdf27ec4",
+    "current_hash": "sha256:f3f3d8ee27ad5486c20e474de8d5fb74127ffc15d5d28c9a08657989bdf27ec4",
+    "file_hash": "sha256:e68b63f0e241a6bda5f364bb3aa81ba74601e9e836f688ce837cc4a2294a88a7",
+    "hash_algorithm": "sha256-process-contract-v1",
+    "manifest_version": 1,
+    "paths": [
+      "AGENTS.md",
+      "PLAN.md",
+      "TASK_BOARD.md",
+      "ACTIVE_TASK.md",
+      "tasks/TASK_CONTRACT.md",
+      "handoffs/HANDOFF.md",
+      "acceptance/ACCEPTANCE.md",
+      "proposals/PROPOSAL.md"
+    ],
+    "semantic_hash": "sha256:ef1814c2f1467b240a2d5daaba41ed1e852a08c8ea68182cf05d93f42ed05813",
+    "version": 1
+  },
+  "project": {
+    "created_at": "2026-11-28T15:05:58Z",
+    "id": "manfen-selection-workbench",
+    "name": "满分选品工作台"
+  },
+  "proposals": {},
+  "revision": 9,
+  "schema_version": 1,
+  "tasks": {
+    "MOBILE-QA-SHARE": {
+      "contract_hash": "sha256:e3edce786430d06a86aea3a7fde38b8ca617bf20d9453fb89f24ce7e57cd3bd3",
+      "contract_locked_at": "2026-11-29T17:28:01Z",
+      "contract_path": "tasks/MOBILE-QA-SHARE.md",
+      "contract_version": 1,
+      "created_at": "2026-11-29T17:20:20Z",
+      "created_by": "Planner",
+      "draft_contract_hash": "sha256:afb3ceb13013763fbe8bf669cf4d4f338ab829566d09f96f036441c434b8aeaa",
+      "human_required": false,
+      "id": "MOBILE-QA-SHARE",
+      "last_actor": "Planner",
+      "last_qa_review": {
+        "contract_hash": "sha256:e3edce786430d06a86aea3a7fde38b8ca617bf20d9453fb89f24ce7e57cd3bd3",
+        "created_at": "2026-11-29T18:02:16Z",
+        "evidence": "acceptance/MOBILE-QA-SHARE.md; git diff --check=0; npm test=18/18; npm run lint=0; npm run build=0; public URL HTTP/2 200; handoff records desktop and 390x844 DevTools evidence",
+        "id": "review-00000006",
+        "recommendation": "Accepted",
+        "reviewed_task_revision": 4,
+        "reviewer": "qa_acceptance",
+        "role": "QA"
+      },
+      "last_role": "Planner",
+      "revision": 7,
+      "rework_count": 0,
+      "state": "Done",
+      "title": "移动端断点、独立 QA 与可分享验收",
+      "updated_at": "2026-11-29T18:08:20Z"
+    }
+  },
+  "tool": {
+    "name": "codex-project-orchestrator",
+    "version": "0.3.0-provisional"
+  },
+  "updated_at": "2026-11-29T18:08:20Z"
+}

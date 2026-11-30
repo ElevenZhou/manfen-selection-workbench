@@ -34,7 +34,7 @@ export default function SelectorPage() {
   const [busy, setBusy] = useState(false);
   const [pendingIdempotencyKey, setPendingIdempotencyKey] = useState<string | null>(null);
   const [retryingTaskId, setRetryingTaskId] = useState<string | null>(null);
-  const [tasks, setTasks] = useState<Array<{ id: string; mode: string; quantity: number; request: string; status: string; report_id?: string; error?: string; worker_id?: string | null; lease_expires_at?: string | null; updated_at?: string; created_at: string }>>([]);
+  const [tasks, setTasks] = useState<Array<{ id: string; mode: string; quantity: number; request: string; status: string; report_id?: string; error?: string; worker_id?: string | null; lease_id?: string | null; lease_expires_at?: string | null; updated_at?: string; created_at: string }>>([]);
 
   async function refreshTasks() {
     try {
@@ -95,6 +95,25 @@ export default function SelectorPage() {
     }
   }
 
+  async function cancelTask(task: { id: string; lease_id?: string | null }) {
+    setRetryingTaskId(task.id);
+    try {
+      const response = await fetch("/api/selection-requests/update", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: task.id, status: "cancelled", actor: "selector-cancel", lease_id: task.lease_id ?? undefined }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error ?? "任务取消失败");
+      setStatus(`任务 ${task.id} 已取消。`);
+      await refreshTasks();
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "任务取消失败");
+    } finally {
+      setRetryingTaskId(null);
+    }
+  }
+
   return <AppShell active="selector">
     <section className="page-title-row"><div><p className="eyebrow">SELECTION LAUNCHER</p><h1>启动一次选品</h1><p>选择任务类型、数量，再用一句话描述要求。系统只接受选品相关任务。</p></div></section>
     <section className="ingest-layout">
@@ -110,7 +129,7 @@ export default function SelectorPage() {
       {taskError ? <div className="task-board-error" role="alert"><span>{taskError}</span><button type="button" onClick={refreshTasks}>重试</button></div> : null}
       {tasks.length === 0 ? <p className="empty-state">还没有启动任务。</p> : null}
       {tasks.length > 0 && tasks.filter((task) => statusFilter === "all" || task.status === statusFilter).length === 0 ? <p className="empty-state">当前状态没有任务。</p> : null}
-      <div className="task-list">{tasks.filter((task) => statusFilter === "all" || task.status === statusFilter).map((task, index) => <article className="task-row" key={task.id}><span className="task-number">{String(index + 1).padStart(2, "0")}</span><div><strong>{task.id}</strong><p>{task.request}</p><small>{task.mode} · {task.quantity} 个 · {formatTaskDate(task.created_at)} · 更新 {formatTaskDate(task.updated_at ?? task.created_at)}</small>{task.worker_id ? <small>执行器：{task.worker_id}{task.lease_expires_at ? ` · 租约至 ${formatTaskDate(task.lease_expires_at)}` : ""}</small> : null}</div><div className={`task-status status-${task.status}`}><b>{statusLabels[task.status] ?? task.status}</b><small>{task.report_id ? <Link href={`/reports/${encodeURIComponent(task.report_id)}`}>打开报告 ↗</Link> : task.error ?? "等待 Worker 更新阶段"}</small>{["failed", "blocked"].includes(task.status) ? <button type="button" disabled={retryingTaskId === task.id} onClick={() => retryTask(task.id)}>{retryingTaskId === task.id ? "重新排队中…" : "重新排队"}</button> : null}</div></article>)}</div>
+      <div className="task-list">{tasks.filter((task) => statusFilter === "all" || task.status === statusFilter).map((task, index) => <article className="task-row" key={task.id}><span className="task-number">{String(index + 1).padStart(2, "0")}</span><div><strong>{task.id}</strong><p>{task.request}</p><small>{task.mode} · {task.quantity} 个 · {formatTaskDate(task.created_at)} · 更新 {formatTaskDate(task.updated_at ?? task.created_at)}</small>{task.worker_id ? <small>执行器：{task.worker_id}{task.lease_expires_at ? ` · 租约至 ${formatTaskDate(task.lease_expires_at)}` : ""}</small> : null}</div><div className={`task-status status-${task.status}`}><b>{statusLabels[task.status] ?? task.status}</b><small>{task.report_id ? <Link href={`/reports/${encodeURIComponent(task.report_id)}`}>打开报告 ↗</Link> : task.error ?? "等待 Worker 更新阶段"}</small>{["failed", "blocked"].includes(task.status) ? <button type="button" disabled={retryingTaskId === task.id} onClick={() => retryTask(task.id)}>{retryingTaskId === task.id ? "重新排队中…" : "重新排队"}</button> : null}{["queued", "claimed", "processing", "review"].includes(task.status) ? <button type="button" disabled={retryingTaskId === task.id} onClick={() => cancelTask(task)}>{retryingTaskId === task.id ? "取消中…" : "取消任务"}</button> : null}</div></article>)}</div>
     </section>
   </AppShell>;
 }
